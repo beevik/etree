@@ -2280,3 +2280,19 @@ func TestTokenRemove(t *testing.T) {
 	rm(doc.CreateDirective("directive"))
 	rm(doc.CreateProcInst("target", "inst"))
 }
+
+func TestInsertChildBeforeItself(t *testing.T) {
+	root := NewElement("root")
+	a := root.CreateElement("a")
+	b := root.CreateElement("b")
+	c := root.CreateElement("c")
+	root.InsertChild(b, b)
+	if len(root.Child) != 3 {
+		t.Fatalf("got %d children, want 3", len(root.Child))
+	}
+	for i, child := range []*Element{a, b, c} {
+		if root.Child[i] != child || child.Parent() != root || child.Index() != i {
+			t.Fatalf("unexpected child or metadata at index %d", i)
+		}
+	}
+}
