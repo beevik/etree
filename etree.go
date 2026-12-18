@@ -827,6 +827,9 @@ func (e *Element) InsertChild(ex Token, t Token) {
 		e.AddChild(t)
 		return
 	}
+	if ex == t {
+		return
+	}
 
 	if t.Parent() != nil {
 		t.Parent().RemoveChild(t)
