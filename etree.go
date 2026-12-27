@@ -1532,10 +1532,10 @@ func (a *Attr) Element() *Element {
 }
 
 // NamespaceURI returns the XML namespace URI associated with this attribute.
-// The function returns the empty string if the attribute is unprefixed or
-// if the attribute is part of the XML default namespace.
+// The function returns the empty string if the attribute is unprefixed,
+// detached from its element, or its prefix cannot be resolved.
 func (a *Attr) NamespaceURI() string {
-	if a.Space == "" {
+	if a.Space == "" || a.element == nil {
 		return ""
 	}
 	return a.element.findLocalNamespaceURI(a.Space)
