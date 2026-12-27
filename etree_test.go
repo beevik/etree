@@ -1701,6 +1701,22 @@ func TestAttrParent(t *testing.T) {
 	}
 }
 
+func TestDetachedAttrNamespaceURI(t *testing.T) {
+	root := NewElement("root")
+	root.CreateAttr("xmlns:p", "urn:example")
+	child := root.CreateElement("child")
+	attr := child.CreateAttr("p:id", "42")
+	checkStrEq(t, attr.NamespaceURI(), "urn:example")
+
+	removed := child.RemoveAttr("p:id")
+	checkElementEq(t, removed.Element(), nil)
+	checkStrEq(t, removed.FullKey(), "p:id")
+	checkStrEq(t, removed.NamespaceURI(), "")
+
+	standalone := &Attr{Space: "p", Key: "id"}
+	checkStrEq(t, standalone.NamespaceURI(), "")
+}
+
 func TestDefaultNamespaceURI(t *testing.T) {
 	s := `
 <root xmlns="https://root.example.com" xmlns:attrib="https://attrib.example.com" attrib:a="foo" b="bar">
