@@ -336,13 +336,17 @@ func (d *Document) Root() *Element {
 // document already has a root element when this function is called, then the
 // existing root element is unbound from the document. If the element 'e' is
 // part of another document, then it is unbound from the other document.
+// If 'e' is already the root, it stays in place.
 func (d *Document) SetRoot(e *Element) {
+	p := &d.Element
+	if e.parent == p && d.Root() == e {
+		return
+	}
 	if e.parent != nil {
 		e.parent.RemoveChild(e)
 	}
 
 	// If there is already a root element, replace it.
-	p := &d.Element
 	for i, t := range p.Child {
 		if _, ok := t.(*Element); ok {
 			t.setParent(nil)
