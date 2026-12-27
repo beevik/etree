@@ -1239,6 +1239,24 @@ func TestSetRoot(t *testing.T) {
 	checkStrEq(t, s5, expected5)
 }
 
+func TestSetRootKeepsCurrentRootPosition(t *testing.T) {
+	const input = `<!--before--><root/><!--after--><?after-root value?>`
+	doc := newDocumentFromString(t, input)
+	root := doc.Root()
+	index := root.Index()
+
+	doc.SetRoot(root)
+
+	output, err := doc.WriteToString()
+	if err != nil {
+		t.Fatal(err)
+	}
+	checkStrEq(t, output, input)
+	if doc.Root() != root || root.Parent() != &doc.Element || root.Index() != index {
+		t.Fatal("SetRoot changed the current root's position or ownership")
+	}
+}
+
 func TestSortAttrs(t *testing.T) {
 	s := `<el foo='5' Foo='2' aaa='4' สวัสดี='7' AAA='1' a01='3' z='6' a:ZZZ='9' a:AAA='8'/>`
 	doc := newDocumentFromString(t, s)
