@@ -1031,6 +1031,59 @@ func TestGetPath(t *testing.T) {
 	}
 }
 
+func TestRelativePathDifferentBranchDepths(t *testing.T) {
+	root := NewElement("root")
+	otherRoot := NewElement("root")
+	left := root.CreateElement("left")
+	right := root.CreateElement("right")
+	deep := right.CreateElement("middle").CreateElement("leaf")
+	for _, tc := range []struct {
+		source *Element
+		target *Element
+		want   string
+	}{
+		{left, deep, "../right/middle/leaf"},
+		{deep, left, "../../../left"},
+		{deep, root, "../../.."},
+		{right, deep, "./middle/leaf"},
+		{deep, deep, "."},
+		{otherRoot, left, ""},
+		{nil, left, ""},
+		{left, nil, ""},
+	} {
+		if got := tc.target.GetRelativePath(tc.source); got != tc.want {
+			t.Errorf("GetRelativePath(%p) from %p = %q, want %q", tc.source, tc.target, got, tc.want)
+		}
+	}
+}
+
+func BenchmarkRelativePathBranches(b *testing.B) {
+	root := NewElement("root")
+	expand := func(parent *Element, depth int) *Element {
+		for i := 0; i < depth; i++ {
+			parent = parent.CreateElement("item")
+		}
+		return parent
+	}
+	for _, tc := range []struct {
+		name   string
+		source *Element
+		target *Element
+	}{
+		{"Deep", expand(root, 512), expand(root, 512)},
+		{"DifferentDepths", expand(root, 64), expand(root, 512)},
+		{"Siblings", root.CreateElement("one"), root.CreateElement("two")},
+		{"FromAncestor", root, expand(root, 512)},
+	} {
+		b.Run(tc.name, func(b *testing.B) {
+			b.ReportAllocs()
+			for i := 0; i < b.N; i++ {
+				tc.target.GetRelativePath(tc.source)
+			}
+		})
+	}
+}
+
 func TestInsertChild(t *testing.T) {
 	s := `<book lang="en">
   <t:title>Great Expectations</t:title>

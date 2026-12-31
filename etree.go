@@ -1208,26 +1208,24 @@ func (e *Element) GetRelativePath(source *Element) string {
 		return "./" + strings.Join(parts, "/")
 	}
 
-	// The source wasn't encountered, so climb from the source element toward
-	// the root of the tree until an element in the reversed path is
-	// encountered.
-
-	findPathIndex := func(e *Element, path []*Element) int {
-		for i, ee := range path {
-			if e == ee {
-				return i
-			}
-		}
-		return -1
+	// Align the two walks at the same depth, then move toward the root
+	// until they meet. The reversed target path is already available.
+	sourceDepth := 0
+	for seg = source; seg != nil; seg = seg.Parent() {
+		sourceDepth++
 	}
 
 	climb := 0
-	for seg = source; seg != nil; seg = seg.Parent() {
-		i := findPathIndex(seg, path)
-		if i >= 0 {
-			path = path[:i] // truncate at found segment
+	for seg = source; sourceDepth > len(path); seg = seg.Parent() {
+		sourceDepth--
+		climb++
+	}
+	for i := len(path) - sourceDepth; seg != nil; i++ {
+		if seg == path[i] {
+			path = path[:i]
 			break
 		}
+		seg = seg.Parent()
 		climb++
 	}
 
