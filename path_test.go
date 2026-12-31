@@ -159,6 +159,22 @@ func fail(t *testing.T, test test) {
 	t.Errorf("etree: failed test '%s'\n", test.path)
 }
 
+func TestChildFilterPosition(t *testing.T) {
+	store := NewElement("store")
+	first := store.CreateElement("book")
+	first.CreateElement("tag").SetText("xml")
+	first.CreateElement("tag").SetText("xml")
+	second := store.CreateElement("book")
+	second.CreateElement("tag").SetText("go")
+	second.CreateElement("tag").SetText("xml")
+
+	for _, path := range []string{"book[tag][2]", "book[tag='xml'][2]"} {
+		if got := store.FindElement(path); got != second {
+			t.Errorf("%s: expected the second book", path)
+		}
+	}
+}
+
 func TestAbsolutePath(t *testing.T) {
 	doc := NewDocument()
 	err := doc.ReadFromString(bookstoreXML)

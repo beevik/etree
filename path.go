@@ -585,6 +585,7 @@ func (f *filterChild) apply(p *pather) {
 				spaceMatch(f.space, cc.Space) &&
 				f.tag == cc.Tag {
 				p.scratch = append(p.scratch, c)
+				break
 			}
 		}
 	}
@@ -610,6 +611,7 @@ func (f *filterChildText) apply(p *pather) {
 				f.tag == cc.Tag &&
 				f.text == cc.Text() {
 				p.scratch = append(p.scratch, c)
+				break
 			}
 		}
 	}
