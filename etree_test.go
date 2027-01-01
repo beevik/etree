@@ -1124,6 +1124,28 @@ func TestInsertChild(t *testing.T) {
 	checkStrEq(t, s6, expected6)
 }
 
+func TestInsertChildAtNegativeIndex(t *testing.T) {
+	parent := NewElement("parent")
+	first := parent.CreateElement("first")
+	second := parent.CreateElement("second")
+	other := NewElement("other")
+	detached := NewComment("detached")
+
+	parent.InsertChildAt(-1, detached)
+	parent.InsertChildAt(-2, second)
+	other.InsertChildAt(-1, first)
+
+	if len(parent.Child) != 2 || parent.Child[0] != first || parent.Child[1] != second {
+		t.Fatal("negative index changed the original children")
+	}
+	checkIndexes(t, parent)
+	checkElementEq(t, first.Parent(), parent)
+	checkElementEq(t, second.Parent(), parent)
+	checkIntEq(t, len(other.Child), 0)
+	checkElementEq(t, detached.Parent(), nil)
+	checkIntEq(t, detached.Index(), -1)
+}
+
 func TestCdata(t *testing.T) {
 	var tests = []struct {
 		in, out string

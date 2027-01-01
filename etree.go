@@ -847,8 +847,12 @@ func (e *Element) InsertChild(ex Token, t Token) {
 // InsertChildAt inserts the token 't' into this element's list of child
 // tokens just before the requested 'index'. If the index is greater than or
 // equal to the length of the list of child tokens, then the token 't' is
-// added to the end of the list of child tokens.
+// added to the end of the list of child tokens. If the index is negative,
+// the token is left in its original location.
 func (e *Element) InsertChildAt(index int, t Token) {
+	if index < 0 {
+		return
+	}
 	if index >= len(e.Child) {
 		e.AddChild(t)
 		return
